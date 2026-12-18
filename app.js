@@ -715,13 +715,13 @@
   }
 
   function showDrawingToolsModal() {
-    const options = [["pen", "Pen", "Everyday ink"], ["marker", "Marker", "Soft highlight"], ["pencil", "Pencil", "Graphite sketch"], ["fineliner", "Fineliner", "Precise lines"], ["eraser", "Eraser", "Erase drawn strokes"]];
+    const options = [["pen", "Pen", "Everyday ink"], ["marker", "Marker", "Soft highlight"], ["pencil", "Pencil", "Graphite sketch"], ["fineliner", "Gel Pen", "Smooth ink"], ["eraser", "Eraser", "Erase drawn strokes"]];
     const markup = '<p>Choose a tool to draw on your canvas.</p><div class="draw-picker-grid">' +
       options.map(option => '<button class="draw-picker-option" data-draw-choice="' + option[0] + '"><span class="draw-tool-sample ' + option[0] + '">' + (option[0] === "eraser" ? "⌫" : "") + '</span><span><strong>' + option[1] + '</strong><small>' + option[2] + '</small></span></button>').join("") +
       '</div>';
     showModal("Drawing tools", markup, '<button id="closeDrawPicker" class="primary">Done</button>', "✎");
     $("#closeDrawPicker").addEventListener("click", closeModal);
-    $("[data-draw-choice]").forEach(button => button.addEventListener("click", () => { setDrawStyle(button.dataset.drawChoice); closeModal(); }));
+    document.querySelectorAll("[data-draw-choice]").forEach(button => button.addEventListener("click", () => { setDrawStyle(button.dataset.drawChoice); closeModal(); }));
   }
 
   function onPointerDown(event) {
