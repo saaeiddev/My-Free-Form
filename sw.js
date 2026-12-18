@@ -1,9 +1,9 @@
-const CACHE_NAME = "my-free-form-shell-v1";
+const CACHE_NAME = "my-free-form-shell-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./styles.css",
-  "./app.js",
+  "./app.js",\n  "./three-visuals.js",
   "./manifest.webmanifest",
   "./icon.svg"
 ];
