@@ -1055,7 +1055,7 @@
     window.addEventListener("resize", () => positionCanvas());
   }
 
-  async function init() {
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {\n    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(error => console.info("Offline cache is unavailable:", error)));\n  }\n\n  async function init() {
     bindEvents();
     try {
       db = await openDatabase();
