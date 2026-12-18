@@ -605,7 +605,13 @@
       const id = itemNode.dataset.id;
       if (activeTool === "connector") { connectObjects(id); event.preventDefault(); return; }
       selectItem(id);
-      if (activeTool === "hand" || isSpaceDown || event.target.closest("button, video, audio, iframe, a, [contenteditable='true']")) return;
+      if (activeTool === "hand" || isSpaceDown) {
+        panGesture = { x: event.clientX, y: event.clientY, panX, panY };
+        els.viewport.classList.add("panning");
+        event.preventDefault();
+        return;
+      }
+      if (event.target.closest("button, video, audio, iframe, a, [contenteditable='true']")) return;
       const item = board.items.find(entry => entry.id === id);
       if (!item || item.type === "drawing") return;
       pushHistory();
@@ -1055,7 +1061,11 @@
     window.addEventListener("resize", () => positionCanvas());
   }
 
-  if ("serviceWorker" in navigator && location.protocol !== "file:") {\n    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(error => console.info("Offline cache is unavailable:", error)));\n  }\n\n  async function init() {
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(error => console.info("Offline cache is unavailable:", error)));
+  }
+
+  async function init() {
     bindEvents();
     try {
       db = await openDatabase();
