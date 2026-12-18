@@ -920,26 +920,47 @@
     }
   }
 
+  function readFileAsText(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || "").replace(/^\\uFEFF/, ""));
+      reader.onerror = () => reject(reader.error || new Error("Could not read the selected file."));
+      reader.readAsText(file, "UTF-8");
+    });
+  }
+
   function dataUrlToBlob(dataUrl) {
-    const parts = dataUrl.split(",");
-    const match = parts[0].match(/data:([^;]+)?;base64/);
-    const mime = match ? match[1] : "application/octet-stream";
-    const binary = atob(parts[1] || "");
-    const bytes = new Uint8Array(binary.length);
-    for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
-    return new Blob([bytes], { type: mime });
+    const comma = dataUrl.indexOf(",");
+    if (!/^data:/i.test(dataUrl) || comma < 0) throw new Error("An attachment in this board is invalid.");
+    const header = dataUrl.slice(0, comma);
+    const body = dataUrl.slice(comma + 1);
+    const mimeMatch = header.match(/^data:([^;,]+)/i);
+    const mime = mimeMatch ? mimeMatch[1] : "application/octet-stream";
+    if (/;base64/i.test(header)) {
+      const binary = atob(body.replace(/\\s/g, ""));
+      const bytes = new Uint8Array(binary.length);
+      for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
+      return new Blob([bytes], { type: mime });
+    }
+    return new Blob([decodeURIComponent(body)], { type: mime });
   }
 
   async function importBoardFile(file) {
     try {
-      const parsed = JSON.parse(await file.text());
-      if (parsed.format !== "my-free-form" || !parsed.board || !Array.isArray(parsed.board.items)) throw new Error("This is not a My Free Form board.");
-      const imported = parsed.board;
+      if (!file) return;
+      const rawText = await readFileAsText(file);
+      const parsed = JSON.parse(rawText);
+      if (!parsed || parsed.format !== "my-free-form" || !parsed.board || !Array.isArray(parsed.board.items)) {
+        throw new Error("The selected file is not a supported My Free Form export.");
+      }
+      const imported = clone(parsed.board);
       imported.id = uid();
       imported.name = (imported.name || "Imported board") + " (imported)";
       imported.updatedAt = Date.now();
       imported.createdAt = Date.now();
+      imported.connections = Array.isArray(imported.connections) ? imported.connections : [];
       imported.items = imported.items.map(item => {
+        if (!item || typeof item !== "object") throw new Error("The board contains an invalid item.");
         if (item.fileData) {
           item.fileBlob = dataUrlToBlob(item.fileData);
           item.size = item.fileBlob.size;
@@ -952,8 +973,10 @@
       switchBoard(imported.id);
       toast("Board imported with its attachments.");
     } catch (error) {
-      console.error(error);
-      toast("Couldn't import this file. Choose a valid .mff board.");
+      console.error("My Free Form import failed:", error);
+      toast(error instanceof SyntaxError
+        ? "This .mff file couldn't be read. Make sure it is the original, unmodified export."
+        : (error.message || "Couldn't import this .mff board."));
     }
   }
 
