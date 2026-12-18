@@ -645,7 +645,7 @@
 
   function eraseAt(clientX, clientY) {
     const center = screenToWorld(clientX, clientY);
-    const radius = 15 / scale;
+    const baseRadius = 14 / scale;
     let changed = false;
     const nextItems = [];
 
@@ -661,6 +661,7 @@
       for (let index = 1; index < item.points.length; index++) {
         const start = item.points[index - 1];
         const end = item.points[index];
+        const radius = baseRadius + (item.strokeWidth || 3) / 2;
         if (distanceToSegment(center, start, end) <= radius) {
           localChanged = true;
           if (fragment.length > 1) fragments.push(fragment);
@@ -734,6 +735,11 @@
       pinchGesture = { distance: Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y), scale, anchor: screenToWorld(midpoint.x, midpoint.y) };
       draggingItem = null; panGesture = null;
       if (drawingGesture) finishDrawing();
+      if (eraserGesture) {
+        const gesture = eraserGesture;
+        eraserGesture = null;
+        if (gesture.changed) queueSave();
+      }
       for (const pointerId of activePointers.keys()) { try { els.viewport.setPointerCapture(pointerId); } catch (error) { /* Optional pointer capture. */ } }
       return;
     }
