@@ -27,6 +27,7 @@
   let selectedId = null;
   let activeTool = "select";
   let drawStyle = "pen";
+  let activeDrawChoice = "pen";
   let eraserGesture = null;
   const DRAW_STYLES = {
     pen: { label: "Pen", color: "#6558d8", width: 3, opacity: 0.96, linecap: "round" },
@@ -691,9 +692,9 @@
 
   function updateDrawToolLabel() {
     const label = $("#drawToolName");
-    if (label) label.textContent = drawStyle === "eraser" ? "Eraser" : DRAW_STYLES[drawStyle].label;
-    $("[data-draw-tool]").forEach(button => button.classList.toggle("active", button.dataset.drawTool === drawStyle));
-    $("[data-draw-choice]").forEach(button => button.classList.toggle("active", button.dataset.drawChoice === drawStyle));
+    if (label) label.textContent = activeDrawChoice === "eraser" ? "Eraser" : DRAW_STYLES[drawStyle].label;
+    $("[data-draw-tool]").forEach(button => button.classList.toggle("active", button.dataset.drawTool === activeDrawChoice));
+    $("[data-draw-choice]").forEach(button => button.classList.toggle("active", button.dataset.drawChoice === activeDrawChoice));
   }
 
   function closeDrawingMenu() {
@@ -705,7 +706,8 @@
 
   function setDrawStyle(style) {
     if (style !== "eraser" && !DRAW_STYLES[style]) return;
-    drawStyle = style;
+    activeDrawChoice = style;
+    if (style !== "eraser") drawStyle = style;
     updateDrawToolLabel();
     setActiveTool(style === "eraser" ? "eraser" : "draw");
     closeDrawingMenu();
@@ -736,6 +738,27 @@
       return;
     }
 
+    if (activeTool === "eraser") {
+      eraserGesture = { changed: false };
+      updateEraserCursor(event);
+      eraseAt(event.clientX, event.clientY);
+      try { els.viewport.setPointerCapture(event.pointerId); } catch (error) { /* Optional pointer capture. */ }
+      event.preventDefault();
+      return;
+    }
+
+    if (activeTool === "draw") {
+      const point = screenToWorld(event.clientX, event.clientY);
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      const style = { ...DRAW_STYLES[drawStyle] };
+      applyDrawingStyle(path, style);
+      els.drawings.appendChild(path);
+      drawingGesture = { points: [point], path, style, tool: drawStyle };
+      try { els.viewport.setPointerCapture(event.pointerId); } catch (error) { /* Optional pointer capture. */ }
+      event.preventDefault();
+      return;
+    }
+
     const itemNode = event.target.closest(".canvas-item");
     if (itemNode) {
       const id = itemNode.dataset.id;
@@ -753,27 +776,6 @@
       if (!item || item.type === "drawing") return;
       pushHistory();
       draggingItem = { id, startX: event.clientX, startY: event.clientY, originX: item.x, originY: item.y };
-      try { els.viewport.setPointerCapture(event.pointerId); } catch (error) { /* Optional pointer capture. */ }
-      event.preventDefault();
-      return;
-    }
-
-    if (activeTool === "eraser") {
-      eraserGesture = { changed: false };
-      updateEraserCursor(event);
-      eraseAt(event.clientX, event.clientY);
-      try { els.viewport.setPointerCapture(event.pointerId); } catch (error) { /* Optional pointer capture. */ }
-      event.preventDefault();
-      return;
-    }
-
-    if (activeTool === "draw") {
-      const point = screenToWorld(event.clientX, event.clientY);
-      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      const style = { ...DRAW_STYLES[drawStyle] };
-      applyDrawingStyle(path, style);
-      els.drawings.appendChild(path);
-      drawingGesture = { points: [point], path, style, tool: drawStyle };
       try { els.viewport.setPointerCapture(event.pointerId); } catch (error) { /* Optional pointer capture. */ }
       event.preventDefault();
       return;
@@ -1109,7 +1111,11 @@
     $("#uploadButton").addEventListener("click", () => els.fileInput.click());
     els.fileInput.addEventListener("change", event => { addFiles(event.target.files); event.target.value = ""; });
     $("#connectorButton").addEventListener("click", () => setActiveTool(activeTool === "connector" ? "select" : "connector"));
-    $("#drawButton").addEventListener("click", () => setActiveTool(activeTool === "draw" ? "select" : "draw"));
+    $("#drawButton").addEventListener("click", () => {
+      if (activeTool === "draw") setActiveTool("select");
+      else if (activeTool === "eraser") setDrawStyle(drawStyle);
+      else setActiveTool("draw");
+    });
     $("#drawToolsToggle").addEventListener("click", () => {
       const menu = $("#drawingToolsMenu");
       menu.hidden = !menu.hidden;
