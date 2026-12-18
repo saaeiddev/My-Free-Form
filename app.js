@@ -693,8 +693,8 @@
   function updateDrawToolLabel() {
     const label = $("#drawToolName");
     if (label) label.textContent = activeDrawChoice === "eraser" ? "Eraser" : DRAW_STYLES[drawStyle].label;
-    $("[data-draw-tool]").forEach(button => button.classList.toggle("active", button.dataset.drawTool === activeDrawChoice));
-    $("[data-draw-choice]").forEach(button => button.classList.toggle("active", button.dataset.drawChoice === activeDrawChoice));
+    document.querySelectorAll("[data-draw-tool]").forEach(button => button.classList.toggle("active", button.dataset.drawTool === activeDrawChoice));
+    document.querySelectorAll("[data-draw-choice]").forEach(button => button.classList.toggle("active", button.dataset.drawChoice === activeDrawChoice));
   }
 
   function closeDrawingMenu() {
@@ -1113,7 +1113,7 @@
     $("#connectorButton").addEventListener("click", () => setActiveTool(activeTool === "connector" ? "select" : "connector"));
     $("#drawButton").addEventListener("click", () => {
       if (activeTool === "draw") setActiveTool("select");
-      else if (activeTool === "eraser") setDrawStyle(drawStyle);
+      else if (activeTool === "eraser" || activeDrawChoice === "eraser") setDrawStyle(drawStyle);
       else setActiveTool("draw");
     });
     $("#drawToolsToggle").addEventListener("click", () => {
