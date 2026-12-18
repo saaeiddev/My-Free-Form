@@ -923,7 +923,7 @@
   function readFileAsText(file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result || "").replace(/^\\uFEFF/, ""));
+      reader.onload = () => resolve(String(reader.result || "").replace(/^\uFEFF/, ""));
       reader.onerror = () => reject(reader.error || new Error("Could not read the selected file."));
       reader.readAsText(file, "UTF-8");
     });
@@ -937,7 +937,7 @@
     const mimeMatch = header.match(/^data:([^;,]+)/i);
     const mime = mimeMatch ? mimeMatch[1] : "application/octet-stream";
     if (/;base64/i.test(header)) {
-      const binary = atob(body.replace(/\\s/g, ""));
+      const binary = atob(body.replace(/\s/g, ""));
       const bytes = new Uint8Array(binary.length);
       for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
       return new Blob([bytes], { type: mime });
