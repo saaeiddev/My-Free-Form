@@ -589,7 +589,6 @@
   function onPointerDown(event) {
     if (event.pointerType === "mouse" && event.button !== 0 && event.button !== 1) return;
     activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY, type: event.pointerType });
-    try { els.viewport.setPointerCapture(event.pointerId); } catch (error) { /* Pointer capture can be unavailable in older browsers. */ }
 
     if (activePointers.size >= 2 && Array.from(activePointers.values()).every(point => point.type !== "mouse")) {
       const points = Array.from(activePointers.values());
@@ -597,6 +596,7 @@
       pinchGesture = { distance: Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y), scale, anchor: screenToWorld(midpoint.x, midpoint.y) };
       draggingItem = null; panGesture = null;
       if (drawingGesture) finishDrawing();
+      for (const pointerId of activePointers.keys()) { try { els.viewport.setPointerCapture(pointerId); } catch (error) { /* Optional pointer capture. */ } }
       return;
     }
 
@@ -608,6 +608,7 @@
       if (activeTool === "hand" || isSpaceDown) {
         panGesture = { x: event.clientX, y: event.clientY, panX, panY };
         els.viewport.classList.add("panning");
+        try { els.viewport.setPointerCapture(event.pointerId); } catch (error) { /* Optional pointer capture. */ }
         event.preventDefault();
         return;
       }
@@ -616,6 +617,7 @@
       if (!item || item.type === "drawing") return;
       pushHistory();
       draggingItem = { id, startX: event.clientX, startY: event.clientY, originX: item.x, originY: item.y };
+      try { els.viewport.setPointerCapture(event.pointerId); } catch (error) { /* Optional pointer capture. */ }
       event.preventDefault();
       return;
     }
@@ -630,6 +632,7 @@
       path.setAttribute("stroke-linejoin", "round");
       els.drawings.appendChild(path);
       drawingGesture = { points: [point], path };
+      try { els.viewport.setPointerCapture(event.pointerId); } catch (error) { /* Optional pointer capture. */ }
       event.preventDefault();
       return;
     }
@@ -639,6 +642,7 @@
     if (activeTool === "hand" || isSpaceDown || event.button === 1 || event.target === els.viewport || event.target === els.world || event.target === els.items) {
       panGesture = { x: event.clientX, y: event.clientY, panX, panY };
       els.viewport.classList.add("panning");
+      try { els.viewport.setPointerCapture(event.pointerId); } catch (error) { /* Optional pointer capture. */ }
       event.preventDefault();
     }
   }
