@@ -98,7 +98,19 @@
               <button class="tool-button" id="addNoteButton" title="Sticky note (N)"><span class="tool-note-icon">▰</span><small>Note</small></button>
               <button class="tool-button" id="addTextButton" title="Add text (T)"><span class="tool-text-icon">T</span><small>Text</small></button>
               <button class="tool-button" id="addShapeButton" title="Add shape"><span>◇</span><small>Shape</small></button>
-              <button class="tool-button" id="drawButton" title="Draw freely"><span>〰</span><small>Draw</small></button>
+              <div class="draw-tool-wrap">
+                <button class="tool-button" id="drawButton" title="Use selected drawing tool"><span>✎</span><small id="drawToolName">Pen</small></button>
+                <button class="draw-tool-toggle" id="drawToolsToggle" title="Choose drawing tool" aria-label="Choose drawing tool" aria-expanded="false">⌄</button>
+                <div class="drawing-tools-menu" id="drawingToolsMenu" hidden>
+                  <div class="drawing-tools-heading">DRAWING TOOLS</div>
+                  <button class="drawing-tool-option" data-draw-tool="pen"><span class="draw-tool-sample pen"></span><span><strong>Pen</strong><small>Everyday ink</small></span><b>3 px</b></button>
+                  <button class="drawing-tool-option" data-draw-tool="marker"><span class="draw-tool-sample marker"></span><span><strong>Marker</strong><small>Soft highlight</small></span><b>17 px</b></button>
+                  <button class="drawing-tool-option" data-draw-tool="pencil"><span class="draw-tool-sample pencil"></span><span><strong>Pencil</strong><small>Graphite sketch</small></span><b>2.6 px</b></button>
+                  <button class="drawing-tool-option" data-draw-tool="fineliner"><span class="draw-tool-sample fineliner"></span><span><strong>Fineliner</strong><small>Precise lines</small></span><b>1.5 px</b></button>
+                  <div class="drawing-tools-menu-divider"></div>
+                  <button class="drawing-tool-option" data-draw-tool="eraser"><span class="draw-tool-sample eraser">⌫</span><span><strong>Eraser</strong><small>Erase drawn strokes</small></span><b>28 px</b></button>
+                </div>
+              </div>
               <span class="tool-divider upload-divider"></span>
               <button class="tool-button" id="uploadButton" title="Upload files"><span>↑</span><small>Upload</small></button>
               <input id="fileInput" type="file" multiple hidden>
@@ -128,7 +140,7 @@
               <p>Drop files anywhere, or start with a note.</p>
               <button id="hintAddNote">＋ Add your first note</button>
             </div>
-            <div class="drop-overlay" id="dropOverlay"><div class="drop-orb">↑</div><strong>Drop it like it's an idea.</strong><span>Files, images, videos and more</span></div>
+            <div class="eraser-cursor" id="eraserCursor" aria-hidden="true"></div>\n            <div class="drop-overlay" id="dropOverlay"><div class="drop-orb">↑</div><strong>Drop it like it's an idea.</strong><span>Files, images, videos and more</span></div>
             <div class="canvas-bottom-left"><span class="keyboard-hint"><kbd>Space</kbd> + drag to pan</span><span class="hint-sep">·</span><span class="keyboard-hint"><kbd>⌘</kbd> <kbd>+</kbd> <kbd>Enter</kbd> new note</span></div>
           </div>
         </section>
@@ -149,7 +161,7 @@
         <button data-mobile-tool="note"><span>▰</span>Note</button>
         <button data-mobile-tool="text"><span>T</span>Text</button>
         <button data-mobile-tool="upload"><span>↑</span>Upload</button>
-        <button data-mobile-tool="shape"><span>◇</span>Shape</button>
+        <button data-mobile-tool="shape"><span>◇</span>Shape</button>\n        <button data-mobile-tool="draw"><span>✎</span>Draw</button>
         <button data-mobile-tool="more"><span>•••</span>More</button>
       </div>
     </main>
