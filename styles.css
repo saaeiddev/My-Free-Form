@@ -350,3 +350,40 @@ kbd { background: #fff; border: 1px solid #e9e7ef; box-shadow: 0 1px 1px rgba(35
 @media (prefers-reduced-motion: reduce) {
   #threeVisualsCanvas { opacity: .36; }
 }
+\n
+/* Drawing instrument picker and stroke-specific tools */
+.draw-tool-wrap { position: relative; display: flex; align-items: center; }
+.draw-tool-wrap > .tool-button { border-radius: 9px 0 0 9px; min-width: 39px; }
+.draw-tool-toggle { height: 34px; width: 17px; margin-left: -4px; border: 0; border-radius: 0 8px 8px 0; background: transparent; color: #9692a8; font-size: 13px; }
+.draw-tool-toggle:hover,.draw-tool-toggle[aria-expanded="true"] { background: #f1efff; color: #6d5ce2; }
+.draw-tool-wrap:has(.tool-button.selected) .draw-tool-toggle { color: #6d5ce2; background: #f1efff; }
+.drawing-tools-menu { position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; width: 230px; padding: 9px; border: 1px solid #eeebf5; border-radius: 13px; background: rgba(255,255,255,.97); box-shadow: 0 15px 42px rgba(45,40,90,.16); backdrop-filter: blur(18px); }
+.drawing-tools-menu[hidden] { display: none; }
+.drawing-tools-heading { padding: 5px 8px 8px; color: #aaa7b9; font-size: 8px; font-weight: 800; letter-spacing: 1.1px; }
+.drawing-tool-option { display: flex; width: 100%; align-items: center; gap: 10px; padding: 8px; border: 0; border-radius: 9px; background: transparent; text-align: left; }
+.drawing-tool-option:hover,.drawing-tool-option.active { background: #f5f3ff; }
+.drawing-tool-option > span:nth-child(2) { display: flex; flex: 1; flex-direction: column; gap: 3px; }
+.drawing-tool-option strong { color: #55516c; font-size: 10px; }
+.drawing-tool-option small { color: #a5a2b2; font-size: 8px; }
+.drawing-tool-option > b { color: #aaa7b8; font-size: 8px; font-weight: 600; }
+.draw-tool-sample { width: 32px; height: 29px; display: grid; place-items: center; flex: 0 0 32px; border-radius: 8px; background: #f4f2fb; position: relative; overflow: hidden; }
+.draw-tool-sample:after { content: ""; width: 21px; height: 4px; border-radius: 99px; background: #7465df; transform: rotate(-28deg); }
+.draw-tool-sample.marker:after { width: 23px; height: 10px; background: rgba(245,190,62,.65); }
+.draw-tool-sample.pencil:after { height: 2px; background: #5f5d66; background-image: linear-gradient(90deg,#5f5d66 50%,transparent 50%); background-size: 3px 2px; }
+.draw-tool-sample.fineliner:after { height: 1.5px; background: #2d2a43; }
+.draw-tool-sample.eraser { color: #e28aa9; font-size: 19px; font-weight: 700; }
+.draw-tool-sample.eraser:after { display: none; }
+.drawing-tools-menu-divider { height: 1px; margin: 5px 4px; background: #f0eef5; }
+.eraser-cursor { position: absolute; z-index: 8; width: 28px; height: 28px; margin: -14px 0 0 -14px; border: 1.5px solid rgba(222,117,160,.92); border-radius: 50%; background: rgba(255,223,237,.18); box-shadow: 0 0 0 3px rgba(222,117,160,.1), inset 0 0 0 1px rgba(255,255,255,.55); pointer-events: none; opacity: 0; transform: scale(.8); transition: opacity .12s, transform .12s; }
+.eraser-cursor.visible { opacity: 1; transform: scale(1); }
+.canvas-viewport.tool-eraser { cursor: none; }
+.draw-picker-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 15px; }
+.draw-picker-option { display: flex; align-items: center; gap: 8px; min-height: 53px; padding: 8px; border: 1px solid #efedf5; border-radius: 10px; background: #fff; color: #5d5973; text-align: left; }
+.draw-picker-option:hover,.draw-picker-option.active { border-color: #cfc8fa; background: #f8f6ff; }
+.draw-picker-option .draw-tool-sample { width: 29px; height: 29px; flex-basis: 29px; }
+.draw-picker-option strong { display: block; font-size: 9px; }
+.draw-picker-option small { display: block; color: #aaa7b8; font-size: 7px; margin-top: 3px; }
+@media (max-width: 720px) {
+  .mobile-add-bar button { min-width: 42px; }
+  .draw-tool-wrap { display: none; }
+}
