@@ -26,6 +26,14 @@
   let board = null;
   let selectedId = null;
   let activeTool = "select";
+  let drawStyle = "pen";
+  let eraserGesture = null;
+  const DRAW_STYLES = {
+    pen: { label: "Pen", color: "#6558d8", width: 3, opacity: 0.96, linecap: "round" },
+    marker: { label: "Marker", color: "#f2c34f", width: 17, opacity: 0.34, linecap: "round", blend: "multiply" },
+    pencil: { label: "Pencil", color: "#625f69", width: 2.6, opacity: 0.72, linecap: "round", dash: "1.2 1.1" },
+    fineliner: { label: "Fineliner", color: "#29263f", width: 1.5, opacity: 0.98, linecap: "round" }
+  };
   let panX = 0, panY = 0, scale = 1;
   let isSpaceDown = false;
   let draggingItem = null;
@@ -181,11 +189,14 @@
 
   function setActiveTool(tool) {
     activeTool = tool;
-    $$(".tool-button[data-tool]").forEach(button => button.classList.toggle("selected", button.dataset.tool === tool));
-    $("#drawButton").classList.toggle("selected", tool === "draw");
+    $(".tool-button[data-tool]").forEach(button => button.classList.toggle("selected", button.dataset.tool === tool));
+    $("#drawButton").classList.toggle("selected", tool === "draw" || tool === "eraser");
     $("#connectorButton").classList.toggle("selected", tool === "connector");
     els.viewport.classList.toggle("tool-hand", tool === "hand");
     els.viewport.classList.toggle("tool-draw", tool === "draw");
+    els.viewport.classList.toggle("tool-eraser", tool === "eraser");
+    const cursor = $("#eraserCursor");
+    if (cursor && tool !== "eraser") cursor.classList.remove("visible");
     connectSource = null;
     if (tool === "connector") toast("Choose one object, then another to connect them.");
   }
@@ -266,8 +277,11 @@
       path.setAttribute("fill", "none");
       path.setAttribute("stroke", item.color || "#7767dd");
       path.setAttribute("stroke-width", item.strokeWidth || 3);
-      path.setAttribute("stroke-linecap", "round");
+      path.setAttribute("stroke-opacity", item.strokeOpacity == null ? 1 : item.strokeOpacity);
+      path.setAttribute("stroke-linecap", item.linecap || "round");
       path.setAttribute("stroke-linejoin", "round");
+      if (item.dash) path.setAttribute("stroke-dasharray", item.dash);
+      if (item.blend) path.style.mixBlendMode = item.blend;
       path.dataset.id = item.id;
       els.drawings.appendChild(path);
       return;
@@ -568,6 +582,17 @@
     toast("Connection added");
   }
 
+  function applyDrawingStyle(path, style) {
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", style.color);
+    path.setAttribute("stroke-width", style.width);
+    path.setAttribute("stroke-opacity", style.opacity);
+    path.setAttribute("stroke-linecap", style.linecap || "round");
+    path.setAttribute("stroke-linejoin", "round");
+    if (style.dash) path.setAttribute("stroke-dasharray", style.dash);
+    if (style.blend) path.style.mixBlendMode = style.blend;
+  }
+
   function updateDrawingPreview() {
     if (!drawingGesture || drawingGesture.points.length < 2) return;
     const d = drawingGesture.points.map((point, index) => (index ? "L" : "M") + (point.x + 10000) + " " + (point.y + 10000)).join(" ");
@@ -580,10 +605,121 @@
     drawingGesture = null;
     if (gesture.points.length > 1) {
       pushHistory();
-      board.items.push({ id: uid(), type: "drawing", x: 0, y: 0, points: gesture.points, color: "#7767dd", strokeWidth: 3 });
+      const style = gesture.style;
+      board.items.push({
+        id: uid(), type: "drawing", x: 0, y: 0, points: gesture.points,
+        tool: gesture.tool, color: style.color, strokeWidth: style.width,
+        strokeOpacity: style.opacity, linecap: style.linecap, dash: style.dash || null,
+        blend: style.blend || null
+      });
       queueSave();
     }
     renderBoard();
+  }
+
+  function renderDrawingsOnly() {
+    els.drawings.replaceChildren();
+    board.items.filter(item => item.type === "drawing").forEach(renderOneItem);
+  }
+
+  function distanceToSegment(point, start, end) {
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const lengthSquared = dx * dx + dy * dy;
+    if (!lengthSquared) return Math.hypot(point.x - start.x, point.y - start.y);
+    const t = Math.max(0, Math.min(1, ((point.x - start.x) * dx + (point.y - start.y) * dy) / lengthSquared));
+    const closestX = start.x + t * dx;
+    const closestY = start.y + t * dy;
+    return Math.hypot(point.x - closestX, point.y - closestY);
+  }
+
+  function updateEraserCursor(event) {
+    const cursor = $("#eraserCursor");
+    if (!cursor || activeTool !== "eraser") return;
+    const rect = els.viewport.getBoundingClientRect();
+    cursor.style.left = (event.clientX - rect.left) + "px";
+    cursor.style.top = (event.clientY - rect.top) + "px";
+    cursor.classList.add("visible");
+  }
+
+  function eraseAt(clientX, clientY) {
+    const center = screenToWorld(clientX, clientY);
+    const radius = 15 / scale;
+    let changed = false;
+    const nextItems = [];
+
+    board.items.forEach(item => {
+      if (item.type !== "drawing" || !Array.isArray(item.points) || item.points.length < 2) {
+        nextItems.push(item);
+        return;
+      }
+
+      let localChanged = false;
+      const fragments = [];
+      let fragment = [];
+      for (let index = 1; index < item.points.length; index++) {
+        const start = item.points[index - 1];
+        const end = item.points[index];
+        if (distanceToSegment(center, start, end) <= radius) {
+          localChanged = true;
+          if (fragment.length > 1) fragments.push(fragment);
+          fragment = [];
+        } else {
+          if (!fragment.length) fragment.push(start);
+          fragment.push(end);
+        }
+      }
+
+      if (!localChanged) {
+        nextItems.push(item);
+        return;
+      }
+
+      changed = true;
+      if (fragment.length > 1) fragments.push(fragment);
+      fragments.forEach(points => nextItems.push({ ...item, id: uid(), points }));
+    });
+
+    if (!changed) return false;
+    if (!eraserGesture.changed) pushHistory();
+    eraserGesture.changed = true;
+    board.items = nextItems;
+    renderDrawingsOnly();
+    els.itemCount.textContent = board.items.length + (board.items.length === 1 ? " object" : " objects");
+    return true;
+  }
+
+  function updateDrawToolLabel() {
+    const label = $("#drawToolName");
+    if (label) label.textContent = drawStyle === "eraser" ? "Eraser" : DRAW_STYLES[drawStyle].label;
+    $("[data-draw-tool]").forEach(button => button.classList.toggle("active", button.dataset.drawTool === drawStyle));
+    $("[data-draw-choice]").forEach(button => button.classList.toggle("active", button.dataset.drawChoice === drawStyle));
+  }
+
+  function closeDrawingMenu() {
+    const menu = $("#drawingToolsMenu");
+    const toggle = $("#drawToolsToggle");
+    if (menu) menu.hidden = true;
+    if (toggle) toggle.setAttribute("aria-expanded", "false");
+  }
+
+  function setDrawStyle(style) {
+    if (style !== "eraser" && !DRAW_STYLES[style]) return;
+    drawStyle = style;
+    updateDrawToolLabel();
+    setActiveTool(style === "eraser" ? "eraser" : "draw");
+    closeDrawingMenu();
+    toast(style === "eraser" ? "Eraser ready — swipe over drawn strokes." : DRAW_STYLES[style].label + " ready.");
+  }
+
+  function showDrawingToolsModal() {
+    const options = [["pen", "Pen", "Everyday ink"], ["marker", "Marker", "Soft highlight"], ["pencil", "Pencil", "Graphite sketch"], ["fineliner", "Fineliner", "Precise lines"], ["eraser", "Eraser", "Erase drawn strokes"]];
+    const markup = '<p>Choose a tool to draw on your canvas.</p><div class="draw-picker-grid">' +
+      options.map(option => '<button class="draw-picker-option" data-draw-choice="' + option[0] + '"><span class="draw-tool-sample ' + option[0] + '">' + (option[0] === "eraser" ? "⌫" : "") + '</span><span><strong>' + option[1] + '</strong><small>' + option[2] + '</small></span></button>').join("") +
+      '</div>';
+    showModal("Drawing tools", markup, '<button id="closeDrawPicker" class="primary">Done</button>', "✎");
+    $("#closeDrawPicker").addEventListener("click", closeModal);
+    $("[data-draw-choice]").forEach(button => button.addEventListener("click", () => { setDrawStyle(button.dataset.drawChoice); closeModal(); }));
   }
 
   function onPointerDown(event) {
@@ -622,16 +758,22 @@
       return;
     }
 
+    if (activeTool === "eraser") {
+      eraserGesture = { changed: false };
+      updateEraserCursor(event);
+      eraseAt(event.clientX, event.clientY);
+      try { els.viewport.setPointerCapture(event.pointerId); } catch (error) { /* Optional pointer capture. */ }
+      event.preventDefault();
+      return;
+    }
+
     if (activeTool === "draw") {
       const point = screenToWorld(event.clientX, event.clientY);
       const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      path.setAttribute("fill", "none");
-      path.setAttribute("stroke", "#7767dd");
-      path.setAttribute("stroke-width", "3");
-      path.setAttribute("stroke-linecap", "round");
-      path.setAttribute("stroke-linejoin", "round");
+      const style = { ...DRAW_STYLES[drawStyle] };
+      applyDrawingStyle(path, style);
       els.drawings.appendChild(path);
-      drawingGesture = { points: [point], path };
+      drawingGesture = { points: [point], path, style, tool: drawStyle };
       try { els.viewport.setPointerCapture(event.pointerId); } catch (error) { /* Optional pointer capture. */ }
       event.preventDefault();
       return;
@@ -649,6 +791,7 @@
 
   function onPointerMove(event) {
     if (activePointers.has(event.pointerId)) activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY, type: event.pointerType });
+    if (activeTool === "eraser") updateEraserCursor(event);
     if (pinchGesture && activePointers.size >= 2) {
       const points = Array.from(activePointers.values()).slice(0, 2);
       const midpoint = { x: (points[0].x + points[1].x) / 2, y: (points[0].y + points[1].y) / 2 };
@@ -659,6 +802,11 @@
       panX = midpoint.x - rect.left - pinchGesture.anchor.x * scale;
       panY = midpoint.y - rect.top - pinchGesture.anchor.y * scale;
       positionCanvas();
+      return;
+    }
+    if (eraserGesture) {
+      eraseAt(event.clientX, event.clientY);
+      event.preventDefault();
       return;
     }
     if (draggingItem) {
@@ -686,6 +834,12 @@
 
   function onPointerUp(event) {
     activePointers.delete(event.pointerId);
+    if (eraserGesture) {
+      const gesture = eraserGesture;
+      eraserGesture = null;
+      if (gesture.changed) queueSave();
+      return;
+    }
     if (pinchGesture) {
       if (activePointers.size < 2) pinchGesture = null;
       return;
@@ -956,6 +1110,15 @@
     els.fileInput.addEventListener("change", event => { addFiles(event.target.files); event.target.value = ""; });
     $("#connectorButton").addEventListener("click", () => setActiveTool(activeTool === "connector" ? "select" : "connector"));
     $("#drawButton").addEventListener("click", () => setActiveTool(activeTool === "draw" ? "select" : "draw"));
+    $("#drawToolsToggle").addEventListener("click", () => {
+      const menu = $("#drawingToolsMenu");
+      menu.hidden = !menu.hidden;
+      $("#drawToolsToggle").setAttribute("aria-expanded", String(!menu.hidden));
+      updateDrawToolLabel();
+    });
+    $("[data-draw-tool]").forEach(button => button.addEventListener("click", () => setDrawStyle(button.dataset.drawTool)));
+    document.addEventListener("pointerdown", event => { if (!event.target.closest(".draw-tool-wrap")) closeDrawingMenu(); });
+    els.viewport.addEventListener("pointerleave", () => { if (!eraserGesture) $("#eraserCursor").classList.remove("visible"); });
     $$("[data-tool]").forEach(button => button.addEventListener("click", () => setActiveTool(button.dataset.tool)));
     $("#zoomInButton").addEventListener("click", () => zoomAt(els.viewport.getBoundingClientRect().left + els.viewport.clientWidth / 2, els.viewport.getBoundingClientRect().top + els.viewport.clientHeight / 2, 1.18));
     $("#zoomOutButton").addEventListener("click", () => zoomAt(els.viewport.getBoundingClientRect().left + els.viewport.clientWidth / 2, els.viewport.getBoundingClientRect().top + els.viewport.clientHeight / 2, .84));
@@ -1039,6 +1202,7 @@
       if (action === "text") addText();
       if (action === "upload") els.fileInput.click();
       if (action === "shape") addShape();
+      if (action === "draw") showDrawingToolsModal();
       if (action === "more") showBoardMenu();
     }));
 
@@ -1053,6 +1217,7 @@
         if (event.shiftKey) restoreHistory(future, history); else restoreHistory(history, future);
       }
       if (!editing && !event.metaKey && !event.ctrlKey) {
+        if (event.key.toLowerCase() === "e") setDrawStyle("eraser");
         if (event.key.toLowerCase() === "n") addNote();
         if (event.key.toLowerCase() === "t") addText();
         if (event.key.toLowerCase() === "v") setActiveTool("select");
@@ -1082,6 +1247,7 @@
       const initial = boards.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0];
       switchBoard(initial.id);
       setActiveTool("select");
+      updateDrawToolLabel();
       setSaveState("saved");
     } catch (error) {
       console.error(error);
