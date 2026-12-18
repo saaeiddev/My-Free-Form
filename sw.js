@@ -1,4 +1,4 @@
-const CACHE_NAME = "my-free-form-shell-v3";
+const CACHE_NAME = "my-free-form-shell-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
