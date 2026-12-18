@@ -1,0 +1,19 @@
+{
+  "name": "My Free Form",
+  "short_name": "Free Form",
+  "description": "An infinite creative workspace for everything on your mind.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f8fc",
+  "theme_color": "#f5f6fb",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
