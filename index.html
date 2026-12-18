@@ -106,7 +106,7 @@
                   <button class="drawing-tool-option" data-draw-tool="pen"><span class="draw-tool-sample pen"></span><span><strong>Pen</strong><small>Everyday ink</small></span><b>3 px</b></button>
                   <button class="drawing-tool-option" data-draw-tool="marker"><span class="draw-tool-sample marker"></span><span><strong>Marker</strong><small>Soft highlight</small></span><b>17 px</b></button>
                   <button class="drawing-tool-option" data-draw-tool="pencil"><span class="draw-tool-sample pencil"></span><span><strong>Pencil</strong><small>Graphite sketch</small></span><b>2.6 px</b></button>
-                  <button class="drawing-tool-option" data-draw-tool="fineliner"><span class="draw-tool-sample fineliner"></span><span><strong>Fineliner</strong><small>Precise lines</small></span><b>1.5 px</b></button>
+                  <button class="drawing-tool-option" data-draw-tool="fineliner"><span class="draw-tool-sample fineliner"></span><span><strong>Gel Pen</strong><small>Smooth ink</small></span><b>1.5 px</b></button>
                   <div class="drawing-tools-menu-divider"></div>
                   <button class="drawing-tool-option" data-draw-tool="eraser"><span class="draw-tool-sample eraser">⌫</span><span><strong>Eraser</strong><small>Erase drawn strokes</small></span><b>28 px</b></button>
                 </div>
@@ -140,7 +140,8 @@
               <p>Drop files anywhere, or start with a note.</p>
               <button id="hintAddNote">＋ Add your first note</button>
             </div>
-            <div class="eraser-cursor" id="eraserCursor" aria-hidden="true"></div>\n            <div class="drop-overlay" id="dropOverlay"><div class="drop-orb">↑</div><strong>Drop it like it's an idea.</strong><span>Files, images, videos and more</span></div>
+            <div class="eraser-cursor" id="eraserCursor" aria-hidden="true"></div>
+            <div class="drop-overlay" id="dropOverlay"><div class="drop-orb">↑</div><strong>Drop it like it's an idea.</strong><span>Files, images, videos and more</span></div>
             <div class="canvas-bottom-left"><span class="keyboard-hint"><kbd>Space</kbd> + drag to pan</span><span class="hint-sep">·</span><span class="keyboard-hint"><kbd>⌘</kbd> <kbd>+</kbd> <kbd>Enter</kbd> new note</span></div>
           </div>
         </section>
@@ -161,7 +162,8 @@
         <button data-mobile-tool="note"><span>▰</span>Note</button>
         <button data-mobile-tool="text"><span>T</span>Text</button>
         <button data-mobile-tool="upload"><span>↑</span>Upload</button>
-        <button data-mobile-tool="shape"><span>◇</span>Shape</button>\n        <button data-mobile-tool="draw"><span>✎</span>Draw</button>
+        <button data-mobile-tool="shape"><span>◇</span>Shape</button>
+        <button data-mobile-tool="draw"><span>✎</span>Draw</button>
         <button data-mobile-tool="more"><span>•••</span>More</button>
       </div>
     </main>
@@ -181,6 +183,7 @@
     <div class="search-box"><span>⌕</span><input id="searchInput" placeholder="Find anything on this board..." autocomplete="off"><kbd>ESC</kbd></div>
     <div class="search-results" id="searchResults"></div>
   </div>
-  <script src="./app.js"></script>\n  <script type="module" src="./three-visuals.js"></script>
+  <script src="./app.js"></script>
+  <script type="module" src="./three-visuals.js"></script>
 </body>
 </html>
