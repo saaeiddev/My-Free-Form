@@ -322,7 +322,11 @@ kbd { background: #fff; border: 1px solid #e9e7ef; box-shadow: 0 1px 1px rgba(35
   #fitButton { display: none; }
   .board-title { width: 43vw; }
 }
-\n.modal-input { display: block; width: 100%; margin-top: 16px; border: 1px solid #e9e6f3; border-radius: 10px; background: #fbfaff; color: #46435e; padding: 12px 13px; font-size: 12px; outline: none; }\n.modal-input:focus { border-color: #a79af1; box-shadow: 0 0 0 3px rgba(118,101,238,.1); }\n\n
+
+.modal-input { display: block; width: 100%; margin-top: 16px; border: 1px solid #e9e6f3; border-radius: 10px; background: #fbfaff; color: #46435e; padding: 12px 13px; font-size: 12px; outline: none; }
+.modal-input:focus { border-color: #a79af1; box-shadow: 0 0 0 3px rgba(118,101,238,.1); }
+
+
 /* Three.js ambient 3D layer — visual only, behind all interactive canvas content. */
 #threeVisualsCanvas {
   position: absolute;
@@ -350,7 +354,8 @@ kbd { background: #fff; border: 1px solid #e9e7ef; box-shadow: 0 1px 1px rgba(35
 @media (prefers-reduced-motion: reduce) {
   #threeVisualsCanvas { opacity: .36; }
 }
-\n
+
+
 /* Drawing instrument picker and stroke-specific tools */
 .draw-tool-wrap { position: relative; display: flex; align-items: center; }
 .draw-tool-wrap > .tool-button { border-radius: 9px 0 0 9px; min-width: 39px; }
