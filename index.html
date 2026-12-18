@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f6fb">
+  <meta name="description" content="My Free Form — an infinite creative workspace for everything on your mind.">
+  <title>My Free Form — Make room for ideas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="My Free Form home">
+        <span class="brand-mark"><i></i><i></i><i></i><i></i></span>
+        <span class="brand-name">my free<span>form</span></span>
+      </a>
+
+      <button class="workspace-switcher" id="workspaceSwitcher">
+        <span class="workspace-avatar">M</span>
+        <span class="switcher-copy"><strong>My workspace</strong><small>Personal space</small></span>
+        <span class="switcher-chevron">⌄</span>
+      </button>
+
+      <div class="sidebar-section-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Workspace navigation">
+        <button class="nav-link active" data-nav="boards"><span class="nav-icon">▦</span> All boards <span class="nav-count" id="boardCount">1</span></button>
+        <button class="nav-link" data-nav="recent"><span class="nav-icon">◷</span> Recently opened</button>
+        <button class="nav-link" data-nav="starred"><span class="nav-icon">☆</span> Starred</button>
+      </nav>
+
+      <div class="sidebar-divider"></div>
+      <div class="boards-heading"><span class="sidebar-section-label">YOUR BOARDS</span><button class="icon-button tiny" id="newBoardSide" aria-label="Create board">+</button></div>
+      <div class="board-list" id="boardList"></div>
+      <button class="new-board-button" id="newBoardButton"><span>＋</span> New board</button>
+
+      <div class="sidebar-spacer"></div>
+      <div class="storage-card">
+        <div class="storage-top"><span class="storage-dot"></span><span>Private on this device</span></div>
+        <p>Your boards are saved in this browser.</p>
+        <button id="storageInfo">How storage works <span>↗</span></button>
+      </div>
+      <div class="profile-row">
+        <div class="profile-avatar">S</div>
+        <div class="profile-copy"><strong>My workspace</strong><small>Free plan · Local</small></div>
+        <button class="icon-button tiny" id="settingsButton" aria-label="Settings">⚙</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-leading">
+          <button class="icon-button menu-toggle" id="menuToggle" aria-label="Open sidebar">☰</button>
+          <div class="breadcrumbs"><span>My workspace</span><b>/</b><strong id="breadcrumbTitle">Creative space</strong></div>
+          <span class="save-status" id="saveStatus"><i></i> All changes saved</span>
+        </div>
+        <div class="topbar-actions">
+          <button class="top-action" id="undoButton" title="Undo (Ctrl/Cmd + Z)" aria-label="Undo">↶</button>
+          <button class="top-action" id="redoButton" title="Redo (Ctrl/Cmd + Shift + Z)" aria-label="Redo">↷</button>
+          <span class="topbar-separator"></span>
+          <button class="top-action search-trigger" id="searchButton" title="Search this board">⌕ <span>Search</span><kbd>⌘ K</kbd></button>
+          <button class="share-button" id="shareButton"><span>↗</span> Share</button>
+          <button class="export-button" id="exportButton"><span>↓</span> Export</button>
+          <div class="top-avatar">S</div>
+        </div>
+      </header>
+
+      <section class="board-heading">
+        <div class="board-heading-main">
+          <div class="board-emoji" id="boardEmoji">✳</div>
+          <div class="board-title-wrap">
+            <input id="boardTitle" class="board-title" value="Creative space" aria-label="Board name" maxlength="60">
+            <div class="board-subtitle"><span class="live-indicator"></span> Your canvas, your universe <span class="subtitle-dot">·</span> <span id="itemCount">0 objects</span></div>
+          </div>
+        </div>
+        <div class="board-heading-actions">
+          <button class="soft-action" id="focusButton" title="Focus mode"><span>⛶</span><span class="desktop-label">Focus</span></button>
+          <button class="soft-action" id="arrangeButton" title="Arrange objects"><span>✣</span><span class="desktop-label">Tidy up</span></button>
+          <button class="soft-action" id="boardMenuButton" title="Board options">•••</button>
+        </div>
+      </section>
+
+      <div class="workspace-body" id="workspaceBody">
+        <section class="canvas-panel">
+          <div class="canvas-toolbar" id="canvasToolbar">
+            <div class="tool-cluster primary-tools">
+              <button class="tool-button selected" data-tool="select" title="Select and move (V)"><span>↖</span><small>Select</small></button>
+              <button class="tool-button" data-tool="hand" title="Pan canvas (H)"><span>✋</span><small>Hand</small></button>
+              <span class="tool-divider"></span>
+              <button class="tool-button" id="addNoteButton" title="Sticky note (N)"><span class="tool-note-icon">▰</span><small>Note</small></button>
+              <button class="tool-button" id="addTextButton" title="Add text (T)"><span class="tool-text-icon">T</span><small>Text</small></button>
+              <button class="tool-button" id="addShapeButton" title="Add shape"><span>◇</span><small>Shape</small></button>
+              <button class="tool-button" id="drawButton" title="Draw freely"><span>〰</span><small>Draw</small></button>
+              <span class="tool-divider upload-divider"></span>
+              <button class="tool-button" id="uploadButton" title="Upload files"><span>↑</span><small>Upload</small></button>
+              <input id="fileInput" type="file" multiple hidden>
+            </div>
+            <div class="toolbar-right">
+              <button class="toolbar-icon" id="connectorButton" title="Connect objects">⌁</button>
+              <button class="toolbar-icon" id="quickColorButton" title="Canvas colors">◒</button>
+              <span class="tool-divider"></span>
+              <button class="toolbar-icon" id="zoomOutButton" title="Zoom out">−</button>
+              <span class="zoom-value" id="zoomValue">100%</span>
+              <button class="toolbar-icon" id="zoomInButton" title="Zoom in">+</button>
+              <button class="toolbar-icon" id="fitButton" title="Fit all objects">⤢</button>
+            </div>
+          </div>
+
+          <div class="canvas-viewport" id="canvasViewport">
+            <div class="canvas-world" id="canvasWorld">
+              <svg class="connection-layer" id="connectionLayer" xmlns="http://www.w3.org/2000/svg">
+                <defs><marker id="arrowHead" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8986a2"></path></marker></defs>
+              </svg>
+              <div class="items-layer" id="itemsLayer"></div>
+              <svg class="drawing-layer" id="drawingLayer" xmlns="http://www.w3.org/2000/svg"></svg>
+            </div>
+            <div class="canvas-empty-hint" id="canvasHint">
+              <div class="hint-orbit"><span>✳</span><i></i><b></b></div>
+              <strong>A little space for big ideas</strong>
+              <p>Drop files anywhere, or start with a note.</p>
+              <button id="hintAddNote">＋ Add your first note</button>
+            </div>
+            <div class="drop-overlay" id="dropOverlay"><div class="drop-orb">↑</div><strong>Drop it like it's an idea.</strong><span>Files, images, videos and more</span></div>
+            <div class="canvas-bottom-left"><span class="keyboard-hint"><kbd>Space</kbd> + drag to pan</span><span class="hint-sep">·</span><span class="keyboard-hint"><kbd>⌘</kbd> <kbd>+</kbd> <kbd>Enter</kbd> new note</span></div>
+          </div>
+        </section>
+
+        <aside class="inspector" id="inspector">
+          <div class="inspector-header"><div><span class="inspector-kicker">CANVAS TOOLS</span><h3>Quick add</h3></div><button class="icon-button tiny" id="closeInspector" aria-label="Close panel">×</button></div>
+          <button class="quick-add-card quick-note" id="quickAddNote"><span class="quick-icon">▰</span><span><strong>Sticky note</strong><small>Capture a thought</small></span><b>+</b></button>
+          <button class="quick-add-card quick-text" id="quickAddText"><span class="quick-icon">T</span><span><strong>Text block</strong><small>Titles and paragraphs</small></span><b>+</b></button>
+          <button class="quick-add-card quick-image" id="quickAddUpload"><span class="quick-icon">▧</span><span><strong>Media & files</strong><small>Images, videos, docs</small></span><b>+</b></button>
+          <div class="inspector-divider"></div>
+          <div class="inspector-section-title">A FEW IDEAS</div>
+          <div class="idea-tip"><span class="tip-spark">✦</span><div><strong>Think out loud</strong><p>Collect the messy thoughts first. Make sense of them later.</p></div></div>
+          <div class="idea-tip"><span class="tip-spark lavender">↗</span><div><strong>Connect the dots</strong><p>Link any two objects to show how ideas relate.</p></div></div>
+          <div class="inspector-footer"><span class="privacy-icon">◈</span><span>Your canvas is private to this browser.</span></div>
+        </aside>
+      </div>
+      <div class="mobile-add-bar" id="mobileAddBar">
+        <button data-mobile-tool="note"><span>▰</span>Note</button>
+        <button data-mobile-tool="text"><span>T</span>Text</button>
+        <button data-mobile-tool="upload"><span>↑</span>Upload</button>
+        <button data-mobile-tool="shape"><span>◇</span>Shape</button>
+        <button data-mobile-tool="more"><span>•••</span>More</button>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" aria-label="Close">×</button>
+      <div class="modal-symbol" id="modalSymbol">✳</div>
+      <h2 id="modalTitle">A little note</h2>
+      <div id="modalContent"></div>
+      <div class="modal-actions" id="modalActions"></div>
+    </section>
+  </div>
+  <div class="search-overlay" id="searchOverlay" hidden>
+    <div class="search-box"><span>⌕</span><input id="searchInput" placeholder="Find anything on this board..." autocomplete="off"><kbd>ESC</kbd></div>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>
