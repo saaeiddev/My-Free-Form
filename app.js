@@ -1122,7 +1122,7 @@
       $("#drawToolsToggle").setAttribute("aria-expanded", String(!menu.hidden));
       updateDrawToolLabel();
     });
-    $("[data-draw-tool]").forEach(button => button.addEventListener("click", () => setDrawStyle(button.dataset.drawTool)));
+    document.querySelectorAll("[data-draw-tool]").forEach(button => button.addEventListener("click", () => setDrawStyle(button.dataset.drawTool)));
     document.addEventListener("pointerdown", event => { if (!event.target.closest(".draw-tool-wrap")) closeDrawingMenu(); });
     els.viewport.addEventListener("pointerleave", () => { if (!eraserGesture) $("#eraserCursor").classList.remove("visible"); });
     $$("[data-tool]").forEach(button => button.addEventListener("click", () => setActiveTool(button.dataset.tool)));
